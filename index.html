@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111713"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BodyOS">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>BodyOS · 个人身体管理</title>
+<style>
+:root{--bg:#f4f6f3;--panel:#fff;--panel2:#edf1ec;--text:#172019;--muted:#69756c;--line:#dce4dc;--accent:#75d69b;--accentText:#102318;--danger:#c54c4c;--shadow:0 8px 28px #18251b0b}
+[data-theme=dark]{--bg:#101512;--panel:#19211c;--panel2:#222d25;--text:#edf4ee;--muted:#a0afa4;--line:#303d34;--accent:#8be5a8;--accentText:#102318;--danger:#ff7777;--shadow:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);z-index:5;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.4px;font-size:20px}.sub{font-size:11px;color:var(--muted);margin-top:2px}.header-actions{display:flex;gap:8px}
+button,.btn{border:0;border-radius:12px;padding:11px 13px;background:var(--panel2);color:var(--text);font-weight:650;font-size:13px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accentText)}button.danger{color:var(--danger)}button.small{padding:7px 10px;font-size:12px}
+main{max-width:760px;margin:auto;padding:18px 15px 30px}.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:4px 0 5px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-bottom:12px}.metric{font-size:25px;font-weight:800;margin:6px 0}.metric-label{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:flex;flex-direction:column;gap:9px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{font-size:11px;background:var(--panel2);padding:6px 9px;border-radius:99px;color:var(--muted)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--bg);color:var(--text);font:inherit;min-width:0}
+label{font-size:12px;color:var(--muted);display:block;margin:0 0 5px}.field{margin:9px 0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{background:transparent;padding:7px 1px;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:10px}nav button b{font-size:18px}nav button.active{color:var(--text);background:var(--panel2)}
+.progress{height:7px;border-radius:20px;background:var(--panel2);overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);width:0}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.empty{color:var(--muted);font-size:13px;padding:12px 0}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.tabs button{white-space:nowrap}.hidden{display:none!important}
+.bottom-note{text-align:center;color:var(--muted);font-size:11px;padding:10px}.notice{background:var(--panel2);border-radius:12px;padding:11px;font-size:12px;color:var(--muted);line-height:1.5}
+@media(min-width:600px){main{padding-top:25px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div><div class="brand">BodyOS</div><div class="sub">个人身体与健身管理 · 本地模式</div></div><div class="header-actions"><button class="small" id="themeBtn">☾ / ☀</button></div></header>
+<main>
+<section id="home" class="page active">
+<h1>今天，管理好自己的身体。</h1><div class="muted" id="todayLabel"></div>
+<div class="grid" style="margin-top:15px">
+<div class="card"><div class="metric-label">今日训练</div><div class="metric" id="homeWorkouts">0 次</div><div class="tiny">已保存训练</div></div>
+<div class="card"><div class="metric-label">饮食记录</div><div class="metric" id="homeMeals">0 餐</div><div class="tiny">今日已记录</div></div>
+<div class="card"><div class="metric-label">饮水记录</div><div class="metric" id="homeWater">0 ml</div><div class="tiny">今日累计</div></div>
+<div class="card"><div class="metric-label">最新体重</div><div class="metric" id="homeWeight">--</div><div class="tiny">来自身体档案</div></div></div>
+<div class="card"><h2>快捷记录</h2><div class="actions"><button class="primary" onclick="go('training')">＋ 开始训练</button><button onclick="go('food')">＋ 记录饮食</button><button onclick="go('body')">＋ 身体数据</button><button onclick="addWater(250)">＋ 饮水 250ml</button></div></div>
+<div class="card"><h2>今日时间轴</h2><div id="timeline" class="empty">暂无记录。完成一次记录后会显示在这里。</div></div>
+<div class="card"><h2>本地数据提示</h2><div class="notice">数据默认保存在当前 iPhone 浏览器的本地数据库中。建议定期在「我的」页面导出备份。清除 Safari 网站数据或移除网页应用可能导致本地数据丢失。</div></div>
+</section>
+
+<section id="training" class="page">
+<h1>训练</h1><p class="muted">计划、动作库、组记录与训练历史</p>
+<div class="tabs"><button class="primary" onclick="showTrainTab('session')">训练记录</button><button onclick="showTrainTab('plans')">训练计划</button><button onclick="showTrainTab('library')">动作库</button><button onclick="showTrainTab('history')">历史统计</button></div>
+<div id="train-session">
+<div class="card"><div class="row"><h2>当前训练</h2><span class="chip" id="sessionStatus">未开始</span></div>
+<div class="field"><label>训练名称</label><input id="sessionName" placeholder="例如：上肢训练"></div>
+<div class="field"><label>添加动作</label><select id="exerciseSelect"></select></div>
+<div class="actions"><button class="primary" onclick="startSession()">开始训练</button><button onclick="addExerciseToSession()">添加动作</button><button class="danger" onclick="finishSession()">结束并保存</button></div></div>
+<div id="activeExercises"></div>
+</div>
+<div id="train-plans" class="hidden">
+<div class="card"><h2>创建训练计划</h2><div class="field"><label>计划名称</label><input id="planName" placeholder="例如：推日"></div><div class="field"><label>动作（逗号分隔）</label><input id="planExercises" placeholder="杠铃卧推,哑铃飞鸟,绳索下压"></div><button class="primary" onclick="savePlan()">保存计划</button></div><div class="card"><h2>我的计划</h2><div id="plansList" class="empty">暂无计划</div></div>
+</div>
+<div id="train-library" class="hidden">
+<div class="card"><h2>动作库</h2><input id="exerciseSearch" placeholder="搜索动作或肌群" oninput="renderLibrary()"><div class="field"><label>新增自定义动作</label><div class="formgrid"><input id="newExercise" placeholder="动作名称"><input id="newMuscle" placeholder="主要肌群"></div><button class="primary" style="margin-top:8px" onclick="addExercise()">添加动作</button></div><div id="libraryList"></div></div>
+</div>
+<div id="train-history" class="hidden"><div class="card"><h2>训练统计</h2><div class="grid"><div><div class="metric" id="totalSessions">0</div><div class="metric-label">累计训练次数</div></div><div><div class="metric" id="totalVolume">0</div><div class="metric-label">累计训练容量 kg</div></div></div><div id="historyList"></div></div></div>
+</section>
+
+<section id="food" class="page">
+<h1>饮食</h1><p class="muted">AI 识图入口、营养记录与饮水管理</p>
+<div class="card"><h2>拍照识别食物</h2><div class="notice">当前版本提供可运行的本地记录与人工校对流程。真正的 AI 图片识别需要配置外部视觉模型服务；本版本不会假装已经完成识图，也不会产生隐藏费用。</div><div class="field"><label>选择食物照片（仅用于本次识别准备）</label><input type="file" id="foodPhoto" accept="image/*" capture="environment"></div><div id="photoPreview"></div><div class="field"><label>识别/食物名称（可手动填写）</label><input id="mealName" placeholder="例如：鸡肉饭、西兰花、米饭"></div><button class="primary" onclick="addMeal()">保存这餐</button></div>
+<div class="card"><h2>营养记录</h2><div class="formgrid"><div class="field"><label>餐次</label><select id="mealType"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option></select></div><div class="field"><label>估计能量 kcal</label><input id="mealKcal" type="number" min="0" placeholder="可留空"></div><div class="field"><label>蛋白质 g</label><input id="mealProtein" type="number" min="0"></div><div class="field"><label>碳水 g</label><input id="mealCarbs" type="number" min="0"></div><div class="field"><label>脂肪 g</label><input id="mealFat" type="number" min="0"></div><div class="field"><label>份量/备注</label><input id="mealNote" placeholder="例如：约一碗"></div></div></div>
+<div class="card"><h2>饮水</h2><div class="row"><div><div class="metric" id="waterToday">0 ml</div><div class="metric-label">今日累计</div></div><div class="actions"><button onclick="addWater(150)">+150</button><button onclick="addWater(250)">+250</button><button onclick="addWater(500)">+500</button></div></div></div>
+<div class="card"><h2>今日饮食</h2><div id="mealList" class="empty">暂无饮食记录</div></div>
+</section>
+
+<section id="body" class="page">
+<h1>身体档案</h1><p class="muted">记录身体测量与日常状态</p>
+<div class="card"><h2>新增身体记录</h2><div class="formgrid"><div class="field"><label>日期</label><input type="date" id="bodyDate"></div><div class="field"><label>体重 kg</label><input type="number" step="0.1" id="weight" placeholder="可选"></div><div class="field"><label>身高 cm</label><input type="number" step="0.1" id="height" placeholder="可选"></div><div class="field"><label>体脂率 %</label><input type="number" step="0.1" id="bodyFat" placeholder="可选"></div><div class="field"><label>腰围 cm</label><input type="number" step="0.1" id="waist" placeholder="可选"></div><div class="field"><label>睡眠时长 h</label><input type="number" step="0.1" id="sleep" placeholder="可选"></div></div><div class="field"><label>身体感受/备注</label><textarea id="bodyNote" rows="2" placeholder="例如：精神状态、疲劳感、身体不适等"></textarea></div><button class="primary" onclick="addBody()">保存身体记录</button></div>
+<div class="card"><h2>历史记录</h2><div id="bodyList" class="empty">暂无身体记录</div></div>
+</section>
+
+<section id="reports" class="page">
+<h1>报告</h1><p class="muted">根据已保存记录进行统计，不推测缺失数据</p>
+<div class="grid"><div class="card"><div class="metric" id="rSessions">0</div><div class="metric-label">训练次数</div></div><div class="card"><div class="metric" id="rMeals">0</div><div class="metric-label">饮食记录数</div></div><div class="card"><div class="metric" id="rWater">0 ml</div><div class="metric-label">今日饮水</div></div><div class="card"><div class="metric" id="rBodies">0</div><div class="metric-label">身体记录数</div></div></div>
+<div class="card"><h2>营养记录汇总</h2><div id="nutritionSummary" class="empty">记录饮食后显示汇总</div></div>
+<div class="card"><h2>最近身体数据</h2><div id="bodySummary" class="empty">记录身体数据后显示</div></div>
+</section>
+
+<section id="mine" class="page">
+<h1>我的</h1><p class="muted">偏好、备份与本地数据管理</p>
+<div class="card"><h2>外观</h2><div class="row"><span>主题模式</span><select id="themeSelect" style="max-width:170px" onchange="setTheme(this.value)"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div></div>
+<div class="card"><h2>数据备份</h2><div class="notice">备份文件包含你的本地记录。请保存在安全位置，不要发送给不可信的人。</div><div class="actions"><button class="primary" onclick="exportData()">导出完整备份 JSON</button><button onclick="document.getElementById('importFile').click()">导入备份</button><input class="hidden" type="file" id="importFile" accept=".json,application/json"></div><div class="field"><label>备份提醒频率</label><select id="reminderFreq" onchange="saveReminder()"><option value="7">每 7 天提醒</option><option value="14">每 14 天提醒</option><option value="30">每 30 天提醒</option><option value="0">关闭提醒</option></select></div><div id="backupReminder" class="tiny"></div></div>
+<div class="card"><h2>本地数据</h2><div class="row"><span class="muted">记录概况</span><b id="dataCounts">0 条</b></div><div class="actions"><button class="danger" onclick="clearData()">清空全部数据</button></div></div>
+<div class="card"><h2>关于 BodyOS</h2><p class="muted" style="font-size:13px;line-height:1.6">个人记录工具，不替代医疗诊断。营养与身体数据仅用于个人记录和趋势观察。AI 估算（若后续接入）可能存在误差。</p><div class="tiny">版本 1.0 · 本地优先 PWA</div></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="go('home')"><b>⌂</b>首页</button>
+<button data-page="training" onclick="go('training')"><b>◈</b>训练</button>
+<button data-page="food" onclick="go('food')"><b>♧</b>饮食</button>
+<button data-page="body" onclick="go('body')"><b>♡</b>身体</button>
+<button data-page="reports" onclick="go('reports')"><b>▥</b>报告</button>
+<button data-page="mine" onclick="go('mine')"><b>☻</b>我的</button>
+</nav>
+<script src="app.js"></script>
+</body></html>
