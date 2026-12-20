@@ -27,6 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.empty{color:var(--muted);font-size:13px;padding:12px 0}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.tabs button{white-space:nowrap}.hidden{display:none!important}
 .bottom-note{text-align:center;color:var(--muted);font-size:11px;padding:10px}.notice{background:var(--panel2);border-radius:12px;padding:11px;font-size:12px;color:var(--muted);line-height:1.5}
 @media(min-width:600px){main{padding-top:25px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.muscle-map{display:flex;justify-content:center;overflow:hidden}.muscle-map svg{width:min(100%,560px);height:auto;max-height:470px}.muscle-region{stroke:#9ba69e;stroke-width:1.4;cursor:pointer;transition:fill .2s}.muscle-region:focus{outline:none;stroke:var(--text);stroke-width:3}.muscle-silhouette{fill:var(--panel2);stroke:#9ba69e;stroke-width:2}.muscle-card{background:var(--panel2);border-radius:12px;padding:10px}.muscle-card b{font-size:13px}.muscle-card small{display:block;color:var(--muted);margin-top:4px}.ai-result{background:var(--panel2);border-radius:12px;padding:12px;margin-top:10px;line-height:1.6}.ai-result button{margin-top:8px}@media(max-width:380px){.muscle-map svg{max-height:390px}}
 </style></head>
 <body>
 <header><div><div class="brand">BodyOS</div><div class="sub">个人身体与健身管理 · 本地模式</div></div><div class="header-actions"><button class="small" id="themeBtn">☾ / ☀</button></div></header>
@@ -45,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 
 <section id="training" class="page">
 <h1>训练</h1><p class="muted">计划、动作库、组记录与训练历史</p>
-<div class="tabs"><button class="primary" onclick="showTrainTab('session')">训练记录</button><button onclick="showTrainTab('plans')">训练计划</button><button onclick="showTrainTab('library')">动作库</button><button onclick="showTrainTab('history')">历史统计</button></div>
+<div class="tabs"><button class="primary" onclick="showTrainTab('session')">训练记录</button><button onclick="showTrainTab('plans')">训练计划</button><button onclick="showTrainTab('library')">动作库</button><button onclick="showTrainTab('history')">历史统计</button><button onclick="showTrainTab('muscle')">肌群分布</button></div>
 <div id="train-session">
 <div class="card"><div class="row"><h2>当前训练</h2><span class="chip" id="sessionStatus">未开始</span></div>
 <div class="field"><label>训练名称</label><input id="sessionName" placeholder="例如：上肢训练"></div>
@@ -59,12 +60,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 <div id="train-library" class="hidden">
 <div class="card"><h2>动作库</h2><input id="exerciseSearch" placeholder="搜索动作或肌群" oninput="renderLibrary()"><div class="field"><label>新增自定义动作</label><div class="formgrid"><input id="newExercise" placeholder="动作名称"><input id="newMuscle" placeholder="主要肌群"></div><button class="primary" style="margin-top:8px" onclick="addExercise()">添加动作</button></div><div id="libraryList"></div></div>
 </div>
+<div id="train-muscle" class="hidden"><div class="card"><h2>肌群训练分布</h2><p class="tiny">根据已保存训练中的动作肌群标签汇总；颜色越深代表记录的训练组数越多。此图用于训练记录分析，不代表医学评估。</p><div class="tabs"><button class="primary" id="muscleMainBtn" onclick="setMuscleMode('main')">主要训练</button><button id="muscleAssistBtn" onclick="setMuscleMode('assist')">辅助参与</button></div><div class="tabs"><button class="primary" id="muscleFrontBtn" onclick="setMuscleView('front')">正面</button><button id="muscleBackBtn" onclick="setMuscleView('back')">背面</button></div><div id="muscleMap" class="muscle-map"></div><div class="chips" style="justify-content:center;margin:10px 0"><span class="chip">未训练</span><span class="chip">少</span><span class="chip">中</span><span class="chip">较多</span><span class="chip">多</span></div><div id="muscleGroups" class="grid"></div></div></div>
 <div id="train-history" class="hidden"><div class="card"><h2>训练统计</h2><div class="grid"><div><div class="metric" id="totalSessions">0</div><div class="metric-label">累计训练次数</div></div><div><div class="metric" id="totalVolume">0</div><div class="metric-label">累计训练容量 kg</div></div></div><div id="historyList"></div></div></div>
 </section>
 
 <section id="food" class="page">
 <h1>饮食</h1><p class="muted">AI 识图入口、营养记录与饮水管理</p>
-<div class="card"><h2>拍照识别食物</h2><div class="notice">当前版本提供可运行的本地记录与人工校对流程。真正的 AI 图片识别需要配置外部视觉模型服务；本版本不会假装已经完成识图，也不会产生隐藏费用。</div><div class="field"><label>选择食物照片（仅用于本次识别准备）</label><input type="file" id="foodPhoto" accept="image/*" capture="environment"></div><div id="photoPreview"></div><div class="field"><label>识别/食物名称（可手动填写）</label><input id="mealName" placeholder="例如：鸡肉饭、西兰花、米饭"></div><button class="primary" onclick="addMeal()">保存这餐</button></div>
+<div class="card"><h2>拍照识别食物</h2><div class="notice">选择照片后可调用已配置的 Kimi 视觉代理进行食物识别。识别的份量和营养值只是估算，确认并修改后再保存。</div><div class="field"><label>选择食物照片（识别时将发送至你配置的 Kimi 代理）</label><input type="file" id="foodPhoto" accept="image/*" capture="environment"></div><div id="photoPreview"></div><div class="actions"><button class="primary" id="analyzeFoodBtn" onclick="analyzeFoodPhoto()">✦ Kimi AI 识别照片</button></div><div id="aiFoodStatus" class="tiny" aria-live="polite">需要配置安全代理地址；识别结果仅为估算，请核对份量与营养信息。</div><div class="field"><label>识别/食物名称（可手动填写）</label><input id="mealName" placeholder="例如：鸡肉饭、西兰花、米饭"></div><button class="primary" onclick="addMeal()">保存这餐</button></div>
 <div class="card"><h2>营养记录</h2><div class="formgrid"><div class="field"><label>餐次</label><select id="mealType"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option></select></div><div class="field"><label>估计能量 kcal</label><input id="mealKcal" type="number" min="0" placeholder="可留空"></div><div class="field"><label>蛋白质 g</label><input id="mealProtein" type="number" min="0"></div><div class="field"><label>碳水 g</label><input id="mealCarbs" type="number" min="0"></div><div class="field"><label>脂肪 g</label><input id="mealFat" type="number" min="0"></div><div class="field"><label>份量/备注</label><input id="mealNote" placeholder="例如：约一碗"></div></div></div>
 <div class="card"><h2>饮水</h2><div class="row"><div><div class="metric" id="waterToday">0 ml</div><div class="metric-label">今日累计</div></div><div class="actions"><button onclick="addWater(150)">+150</button><button onclick="addWater(250)">+250</button><button onclick="addWater(500)">+500</button></div></div></div>
 <div class="card"><h2>今日饮食</h2><div id="mealList" class="empty">暂无饮食记录</div></div>
@@ -86,9 +88,9 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 <section id="mine" class="page">
 <h1>我的</h1><p class="muted">偏好、备份与本地数据管理</p>
 <div class="card"><h2>外观</h2><div class="row"><span>主题模式</span><select id="themeSelect" style="max-width:170px" onchange="setTheme(this.value)"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div></div>
-<div class="card"><h2>数据备份</h2><div class="notice">备份文件包含你的本地记录。请保存在安全位置，不要发送给不可信的人。</div><div class="actions"><button class="primary" onclick="exportData()">导出完整备份 JSON</button><button onclick="document.getElementById('importFile').click()">导入备份</button><input class="hidden" type="file" id="importFile" accept=".json,application/json"></div><div class="field"><label>备份提醒频率</label><select id="reminderFreq" onchange="saveReminder()"><option value="7">每 7 天提醒</option><option value="14">每 14 天提醒</option><option value="30">每 30 天提醒</option><option value="0">关闭提醒</option></select></div><div id="backupReminder" class="tiny"></div></div>
+<div class="card"><h2>AI 服务连接</h2><div class="notice">填写你部署的 AI 代理 Worker 地址。Kimi Key 必须保存在 Worker 的服务端 Secret 中，不能填在这里，也不要放进 GitHub 仓库。</div><div class="field"><label>AI 代理地址（Worker URL）</label><input id="aiEndpoint" type="url" placeholder="https://your-worker.example.workers.dev"></div><button class="small" onclick="saveAIEndpoint()">保存 AI 地址</button><div id="aiEndpointStatus" class="tiny"></div></div><div class="card"><h2>数据备份</h2><div class="notice">备份文件包含你的本地记录。请保存在安全位置，不要发送给不可信的人。</div><div class="actions"><button class="primary" onclick="exportData()">导出完整备份 JSON</button><button onclick="document.getElementById('importFile').click()">导入备份</button><input class="hidden" type="file" id="importFile" accept=".json,application/json"></div><div class="field"><label>备份提醒频率</label><select id="reminderFreq" onchange="saveReminder()"><option value="7">每 7 天提醒</option><option value="14">每 14 天提醒</option><option value="30">每 30 天提醒</option><option value="0">关闭提醒</option></select></div><div id="backupReminder" class="tiny"></div></div>
 <div class="card"><h2>本地数据</h2><div class="row"><span class="muted">记录概况</span><b id="dataCounts">0 条</b></div><div class="actions"><button class="danger" onclick="clearData()">清空全部数据</button></div></div>
-<div class="card"><h2>关于 BodyOS</h2><p class="muted" style="font-size:13px;line-height:1.6">个人记录工具，不替代医疗诊断。营养与身体数据仅用于个人记录和趋势观察。AI 估算（若后续接入）可能存在误差。</p><div class="tiny">版本 1.0 · 本地优先 PWA</div></div>
+<div class="card"><h2>关于 BodyOS</h2><p class="muted" style="font-size:13px;line-height:1.6">个人记录工具，不替代医疗诊断。营养与身体数据仅用于个人记录和趋势观察。AI 估算（若后续接入）可能存在误差。</p><div class="tiny">版本 1.1 · 本地优先 PWA</div></div>
 </section>
 </main>
 <nav>
@@ -99,5 +101,5 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 <button data-page="reports" onclick="go('reports')"><b>▥</b>报告</button>
 <button data-page="mine" onclick="go('mine')"><b>☻</b>我的</button>
 </nav>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="muscle-ai.js"></script>
 </body></html>
